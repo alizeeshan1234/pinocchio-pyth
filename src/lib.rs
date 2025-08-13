@@ -61,7 +61,6 @@ pub struct Price {
     pub publish_time: i64,
 }
 
-// Helper function to decode a single hex character
 fn decode_hex_char(c: u8) -> Result<u8, ProgramError> {
     match c {
         b'0'..=b'9' => Ok(c - b'0'),
@@ -71,7 +70,6 @@ fn decode_hex_char(c: u8) -> Result<u8, ProgramError> {
     }
 }
 
-// Helper function to decode hex string to bytes
 fn decode_hex(input: &str) -> Result<Vec<u8>, ProgramError> {
     let input_bytes = input.as_bytes();
     
@@ -116,8 +114,6 @@ impl PriceUpdateV2 {
 
         let price = self.get_price_unchecked(feed_id)?;
 
-        // FIXED: Check if the price is TOO OLD (age > max_age)
-        // Current logic was backwards - it was returning error when price was fresh!
         let age = clock.unix_timestamp.saturating_sub(price.publish_time);
         if age > max_age as i64 {
             return Err(ProgramError::InvalidAccountData);
@@ -131,7 +127,6 @@ impl PriceUpdateV2 {
         
         match input.len() {
             66 => {
-                // Handle "0x" prefixed hex string
                 if !input.starts_with("0x") {
                     return Err(ProgramError::InvalidInstructionData);
                 }
@@ -142,7 +137,6 @@ impl PriceUpdateV2 {
                 feed_id.copy_from_slice(&decoded);
             },
             64 => {
-                // Handle plain hex string
                 let decoded = decode_hex(input)?;
                 if decoded.len() != 32 {
                     return Err(ProgramError::InvalidInstructionData);
